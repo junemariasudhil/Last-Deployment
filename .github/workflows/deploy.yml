@@ -1,9 +1,12 @@
-# Builds the game and publishes it to GitHub Pages on every push to main.
+# Builds the game and publishes it to GitHub Pages.
+# Only the repository's default branch is allowed to publish (GitHub's
+# github-pages environment rule), so the job runs on pushes to either branch
+# but only builds and deploys when the push is to the default branch.
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/the-last-deployment-game]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +20,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
