@@ -30,6 +30,17 @@ Every challenge is validated locally (no backend, no AI grading). Text answers a
 - Original procedural audio (Web Audio): ambient score and effects, nothing plays before the first tap
 - Respects `prefers-reduced-motion`
 
+## Stall leaderboard (optional)
+
+For running the game at a stall with several players at once:
+
+1. Create a free Firebase project, add a **Realtime Database** in test mode, and put its URL in `src/lib/config.js`.
+2. On the stall laptop open the game address with `#host` at the end, e.g. `https://junemariasudhil.github.io/Last-Deployment/#host`. It shows the live leaderboard and a QR code to scan.
+3. Press **Start new round**. Players who start a game while the round is open appear on the board.
+4. The round closes automatically after the chosen number of players finish (3 by default). Everyone still playing sees the final standings.
+
+Ranking: most challenges completed, then highest score, then earliest time. Without a database URL the game is single-player and the leaderboard is hidden.
+
 ## Develop
 
 ```bash

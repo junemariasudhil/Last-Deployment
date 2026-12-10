@@ -22,11 +22,14 @@ export default function TrafficBalancer({ servers, initial, total, cap, max, ste
     }
     const over = vals.findIndex((v) => v > cap);
     if (over >= 0) { api.wrong(`Server ${servers[over]} is at ${fmt(vals[over])} with a capacity of ${fmt(cap)}. It will crash; bring it under capacity.`); return; }
-    if (!vals.every((v) => v === vals[0])) {
-      api.wrong('Every server is within capacity, but the load is uneven. The routing policy requires an equal share on every server, so no machine runs hotter than the rest.');
-      return;
-    }
-    api.solve();
+    const spread = Math.max(...vals) - Math.min(...vals);
+    if (spread === 0) { api.solve({ vals }); return; }
+    // Valid routing that is not perfectly even: accepted, scored by how even it is.
+    const quality = spread <= 100 ? 0.8 : spread <= 300 ? 0.65 : 0.5;
+    api.solve({
+      vals, quality,
+      msg: `Routing accepted: every server is within capacity. It is uneven by ${fmt(spread)} req/min, though, so you earn ${Math.round(quality * 100)}% of the points. A perfectly equal split earns full marks.`,
+    });
   };
 
   return (

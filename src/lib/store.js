@@ -24,6 +24,11 @@ export function freshState(prefs = {}) {
     certId: '',
     sound: prefs.sound ?? true,
     music: prefs.music ?? true,
+    // Stall leaderboard (only when a round was open at start)
+    round: null, // { id, no }
+    playerId: '',
+    roundOver: false,
+    finishedWall: null,
   };
 }
 
@@ -94,6 +99,7 @@ export function reducer(s, a) {
         ...freshState({ sound: s.sound, music: s.music }),
         screen: 'game', name: (a.name || '').trim().slice(0, 40),
         startedAt: Date.now(), certId: makeCertId(),
+        round: a.round || null, playerId: a.playerId || '',
       };
     case 'RESET':
       return { ...freshState({ sound: s.sound, music: s.music }) };
@@ -102,13 +108,15 @@ export function reducer(s, a) {
     case 'PHASE':
       return { ...s, phase: a.phase };
     case 'TICK': {
-      if (s.paused || s.screen !== 'game') return s;
+      if (s.paused || s.roundOver || s.screen !== 'game') return s;
       const elapsed = s.elapsed + a.dt;
       const expired = s.expired || elapsed >= TIME_LIMIT;
       return { ...s, elapsed, expired };
     }
     case 'PAUSE':
       return { ...s, paused: a.value };
+    case 'ROUND_OVER':
+      return { ...s, roundOver: true };
     case 'ACK_EXPIRED':
       return { ...s, expiredAck: true };
     case 'TOGGLE':
@@ -131,7 +139,9 @@ export function reducer(s, a) {
       const r = rec(s, a.id);
       if (r.done) return s;
       const c = ALL_CHALLENGES.find((x) => x.id === a.id);
-      const ch = { ...s.ch, [a.id]: { ...r, done: true, pts: challengePoints(c.pts, r) } };
+      // quality < 1 = accepted but not the best answer (partial credit)
+      const q = Math.max(0, Math.min(1, a.quality ?? 1));
+      const ch = { ...s.ch, [a.id]: { ...r, done: true, quality: q, pts: Math.round(challengePoints(c.pts, r) * q) } };
       const m = MISSIONS[c.mission];
       const allDone = m.challenges.every((x) => ch[x.id]?.done);
       const cleared = s.cleared.slice();
@@ -142,7 +152,7 @@ export function reducer(s, a) {
       return { ...s, mission: Math.min(s.mission + 1, MISSIONS.length - 1), phase: 'briefing' };
     case 'DEPLOY':
       if (!s.cleared.every(Boolean)) return s;
-      return { ...s, screen: 'deploy', finishedAt: s.finishedAt ?? s.elapsed, paused: false };
+      return { ...s, screen: 'deploy', finishedAt: s.finishedAt ?? s.elapsed, finishedWall: s.finishedWall ?? Date.now(), paused: false };
     default:
       return s;
   }

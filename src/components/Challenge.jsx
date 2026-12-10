@@ -37,13 +37,14 @@ export default function Challenge({ c, state, dispatch, locked, explain, summary
       audio.play('notify');
       setFb({ kind: 'info', msg, k: Date.now() });
     },
-    solve() {
+    // solve() = fully correct. solve({ quality: 0.6, msg }) = accepted with partial credit.
+    solve(opts = {}) {
       if (solvingRef.current) return;
       solvingRef.current = true;
       setSolving(true);
       audio.play('correct');
-      setFb({ kind: 'ok', msg: 'Correct. Applying fix…', k: Date.now() });
-      setTimeout(() => dispatch({ type: 'SOLVE', id: c.id }), 750);
+      setFb({ kind: 'ok', msg: opts.msg || 'Correct. Applying fix…', k: Date.now() });
+      setTimeout(() => dispatch({ type: 'SOLVE', id: c.id, quality: opts.quality ?? 1 }), opts.msg ? 2600 : 750);
     },
   }), [c.id, dispatch]);
 
@@ -55,7 +56,7 @@ export default function Challenge({ c, state, dispatch, locked, explain, summary
         <span className="chal__tag">Challenge {c.label}{c.part ? ` · ${c.part}` : ''}</span>
         <h3 className="chal__name">{c.name}</h3>
         <span className={`chip chip--${status}`}>
-          {status === 'done' ? <><Icon name="check" size={14} /> +{r.pts} pts</> : status === 'locked' ? <><Icon name="lock" size={14} /> Locked</> : 'Active'}
+          {status === 'done' ? <><Icon name="check" size={14} /> +{r.pts} pts{r.quality < 1 ? ' · partial' : ''}</> : status === 'locked' ? <><Icon name="lock" size={14} /> Locked</> : 'Active'}
         </span>
       </header>
 
@@ -81,6 +82,7 @@ export default function Challenge({ c, state, dispatch, locked, explain, summary
       {status === 'done' && (
         <div className="chal__done">
           <div className="resolved"><span className="okmark"><Icon name="check" size={18} stroke={3} /></span>{summary}</div>
+          {r.quality < 1 && <p className="explain explain--partial">Accepted with partial credit ({Math.round(r.quality * 100)}%). The ideal answer is below.</p>}
           {explain && <p className="explain">{explain}</p>}
         </div>
       )}

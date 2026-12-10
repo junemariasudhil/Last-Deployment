@@ -5,6 +5,7 @@ import Icon from './Icons.jsx';
 import { BriefingModal, HowToModal } from './InfoModals.jsx';
 import { audio } from '../lib/audio.js';
 import { useReducedMotion } from '../lib/hooks.js';
+import { boardEnabled, getRound } from '../lib/leaderboard.js';
 
 const BOOT = [
   { s: 'INITIALISING SYSTEM...', t: 'head' },
@@ -25,6 +26,16 @@ export default function Intro({ onStart, defaultName }) {
   const [modal, setModal] = useState(null);
   const [name, setName] = useState(defaultName || '');
   const timers = useRef([]);
+  const [round, setRound] = useState(undefined); // undefined = checking, null = none open
+
+  useEffect(() => {
+    if (modal !== 'start') return undefined;
+    if (!boardEnabled()) { setRound(null); return undefined; }
+    let alive = true;
+    setRound(undefined);
+    getRound().then((r) => alive && setRound(r && r.status === 'open' ? r : null)).catch(() => alive && setRound(null));
+    return () => { alive = false; };
+  }, [modal]);
 
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -140,7 +151,7 @@ export default function Intro({ onStart, defaultName }) {
       {modal === 'how' && <HowToModal onClose={() => setModal(null)} />}
       {modal === 'start' && (
         <Modal title="Emergency access request" onClose={() => setModal(null)}>
-          <form onSubmit={(e) => { e.preventDefault(); onStart(name); }}>
+          <form onSubmit={(e) => { e.preventDefault(); onStart(name, round || null); }}>
             <p>Your access badge is being issued. The name appears on your engineer certificate.</p>
             <label className="field">
               <span>Engineer name <span className="muted">(optional)</span></span>
@@ -151,7 +162,14 @@ export default function Intro({ onStart, defaultName }) {
               <span>Role</span><b>Emergency LLMOps Engineer</b>
               <span>Clearance</span><b>root · 20 min</b>
             </div>
-            <button type="submit" className="btn btn--primary btn--block btn--lg"><Icon name="arrow" size={18} /> Accept access and begin</button>
+            {boardEnabled() && (
+              <p className={`roundnote ${round ? 'roundnote--open' : ''}`}>
+                {round === undefined ? 'Checking the stall leaderboard…'
+                  : round ? <>Round {round.no} is open. Your score will appear on the stall leaderboard.</>
+                    : 'No leaderboard round is open right now, so this game is solo practice.'}
+              </p>
+            )}
+            <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={round === undefined && boardEnabled()}><Icon name="arrow" size={18} /> Accept access and begin</button>
           </form>
         </Modal>
       )}

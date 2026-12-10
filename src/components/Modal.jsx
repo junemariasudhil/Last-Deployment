@@ -3,15 +3,19 @@ import Icon from './Icons.jsx';
 
 export default function Modal({ title, onClose, children, tone = 'cyan', wide = false, closable = true }) {
   const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = closable ? onClose : null;
+  // Focus once when the dialog opens (an input first, else the first button).
+  // Re-running this on every render stole focus after each typed letter.
   useEffect(() => {
     const prev = document.activeElement;
     const el = ref.current;
-    const first = el && el.querySelector('button, input, [tabindex]');
+    const first = el && (el.querySelector('input, textarea') || el.querySelector('.modal__body button, button'));
     if (first) first.focus({ preventScroll: true });
-    const key = (e) => { if (e.key === 'Escape' && closable && onClose) onClose(); };
+    const key = (e) => { if (e.key === 'Escape' && closeRef.current) closeRef.current(); };
     window.addEventListener('keydown', key);
     return () => { window.removeEventListener('keydown', key); if (prev && prev.focus) prev.focus({ preventScroll: true }); };
-  }, [onClose, closable]);
+  }, []);
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
       <div className="modal__scrim" onClick={closable ? onClose : undefined} />

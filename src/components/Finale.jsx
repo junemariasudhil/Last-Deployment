@@ -68,7 +68,7 @@ export function FinalDeploy({ onDone }) {
   );
 }
 
-export function SuccessBoard({ state, dispatch, onCertificate, onRestart }) {
+export function SuccessBoard({ state, dispatch, onCertificate, onRestart, children }) {
   const s = stats(state);
   const score = totalScore(state);
   const rank = rankFor(score);
@@ -96,6 +96,8 @@ export function SuccessBoard({ state, dispatch, onCertificate, onRestart }) {
             <p>{rank.msg}</p>
           </div>
         </div>
+
+        {children}
 
         <dl className="stats">
           <div><dt>Final score</dt><dd className="t-ok">{score}<small>/1000</small></dd></div>
