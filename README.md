@@ -2,7 +2,7 @@
 
 **Build it. Deploy it. Save it.**
 
-**Play it:** https://junemariasudhil.github.io/last-deployment/
+**Play it:** https://junemariasudhil.github.io/Last-Deployment/
 
 A mobile-first technical escape-room game about LLMOps and AI deployment engineering, built for a college Career Carnival. Players scan a QR code and become the emergency engineer who has 20 minutes to restore **CampusAI**, a failing college assistant.
 
