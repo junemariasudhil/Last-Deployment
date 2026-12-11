@@ -142,7 +142,7 @@ export function HostScreen() {
     return (
       <main className="host">
         <h1>Leaderboard not set up</h1>
-        <p>Add your Firebase Realtime Database URL to <code>src/lib/config.js</code> and publish again.</p>
+        <p>Add your Supabase project URL and publishable key to <code>src/lib/config.js</code> and publish again.</p>
       </main>
     );
   }

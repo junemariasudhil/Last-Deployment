@@ -34,7 +34,7 @@ Every challenge is validated locally (no backend, no AI grading). Text answers a
 
 For running the game at a stall with several players at once:
 
-1. Create a free Firebase project, add a **Realtime Database** in test mode, and put its URL in `src/lib/config.js`.
+1. Create a free Supabase project (sign in with GitHub), run the table setup from `src/lib/leaderboard.js` in its SQL editor, and put the project URL and publishable key in `src/lib/config.js`.
 2. On the stall laptop open the game address with `#host` at the end, e.g. `https://junemariasudhil.github.io/Last-Deployment/#host`. It shows the live leaderboard and a QR code to scan.
 3. Press **Start new round**. Players who start a game while the round is open appear on the board.
 4. The round closes automatically after the chosen number of players finish (3 by default). Everyone still playing sees the final standings.
